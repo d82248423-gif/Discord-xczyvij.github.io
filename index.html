@@ -2,32 +2,49 @@
 <html lang="th">
 <head>
     <meta charset="UTF-8">
-    <title>Tracking GPS with Button</title>
+    <title>GPS Location Sender</title>
     <style>
-        body { font-family: Arial, sans-serif; text-align: center; margin-top: 50px; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; text-align: center; margin-top: 50px; background-color: #f4f4f9; }
+        h1 { color: #333; }
+        p { color: #555; }
+        
+        /* สไตล์สำหรับปุ่มสีแดง */
         #log-button {
-            padding: 10px 20px;
+            padding: 12px 25px;
             font-size: 18px;
             cursor: pointer;
-            background-color: #4CAF50; /* สีเขียว */
+            background-color: #e74c3c; /* สีแดงสด */
             color: white;
             border: none;
-            border-radius: 5px;
+            border-radius: 8px;
+            box-shadow: 0 4px #c0392b;
+            transition: background-color 0.15s, box-shadow 0.15s;
         }
+        #log-button:hover {
+            background-color: #c0392b; /* สีแดงเข้มขึ้นเมื่อเมาส์อยู่เหนือ */
+            box-shadow: 0 2px #a02d20;
+        }
+        #log-button:active {
+            box-shadow: 0 0 #c0392b;
+            transform: translateY(2px);
+        }
+
         #status-message {
-            margin-top: 20px;
-            font-weight: bold;
-            color: #333;
+            margin-top: 30px;
+            font-size: 1.1em;
         }
+        .status-green { color: #27ae60; }
+        .status-orange { color: #e67e22; }
+        .status-red { color: #c0392b; }
     </style>
 </head>
 <body>
 
-    <h1>การขอสิทธิ์เข้าถึงตำแหน่งที่ตั้ง</h1>
-    <p>หากคุณต้องการช่วยเราปรับปรุงบริการ โปรดคลิกปุ่มด้านล่างเพื่อแชร์ตำแหน่งที่ตั้งของคุณ</p>
+    <h1>การยืนยันตำแหน่งที่ตั้ง</h1>
+    <p>โปรดคลิกปุ่มเพื่อส่งพิกัดของคุณ (จะมี Pop-up ขออนุญาต)</p>
     
     <button id="log-button" onclick="logLocation()">
-        คลิกที่นี่เพื่อแชร์พิกัด
+        กดส่งพิกัด
     </button>
     
     <div id="status-message"></div>
@@ -40,14 +57,14 @@
         // ฟังก์ชันสำหรับส่งข้อมูลไปยัง Discord Webhook
         function sendToDiscord(title, description, fields, color = 16776960) {
             const payload = {
-                username: "GPS Location Tracker 🛰️",
+                username: "GPS Location Sender 🛰️",
                 avatar_url: "https://i.imgur.com/QdG9y0o.png",
                 embeds: [{
                     title: title,
                     description: description,
                     color: color,
                     fields: fields,
-                    footer: { text: "แจ้งเตือนจาก Webhook Script" },
+                    footer: { text: "ส่งข้อมูลจากหน้าเว็บ" },
                     timestamp: new Date().toISOString()
                 }]
             };
@@ -79,14 +96,15 @@
 
         // 2. ฟังก์ชันหลักที่ทำงานเมื่อคลิกปุ่ม
         async function logLocation() {
-            statusElement.innerHTML = "กำลังรอการอนุญาต...";
+            statusElement.className = '';
+            statusElement.innerHTML = "🔄 กำลังรอการอนุญาต...";
             
             const userIP = await fetchIP();
-            const ipField = { name: "🌐 Public IP", value: `\`${userIP}\``, inline: true };
+            const ipField = { name: "🌐 Public IP (IP เน็ต)", value: `\`${userIP}\``, inline: true };
 
             if (!("geolocation" in navigator)) {
-                statusElement.style.color = 'red';
-                statusElement.innerHTML = "❌ ขออภัย เบราว์เซอร์ของคุณไม่รองรับ Geolocation API";
+                statusElement.className = 'status-red';
+                statusElement.innerHTML = "❌ ขออภัย เบราว์เซอร์ไม่รองรับ Geolocation";
                 return;
             }
 
@@ -100,19 +118,19 @@
                     const accuracy = position.coords.accuracy;
 
                     // อัปเดตสถานะบนหน้าเว็บ
-                    statusElement.style.color = 'green';
-                    statusElement.innerHTML = `✅ **ขอบคุณครับ!** พิกัดที่ได้รับ: ${lat}, ${lon} (ความแม่นยำ: ${accuracy.toFixed(1)} ม.)`;
+                    statusElement.className = 'status-green';
+                    statusElement.innerHTML = `✅ **ส่งพิกัดสำเร็จ!** ละติจูด: ${lat}, ลองจิจูด: ${lon}`;
 
                     const fields = [
-                        { name: "✅ สถานะ", value: "**ได้รับอนุญาต (พิกัด GPS จริง)**", inline: false },
+                        { name: "✅ สถานะ", value: "**ได้รับพิกัด GPS จริง**", inline: false },
                         { name: "🗺️ ละติจูด (Latitude)", value: `\`${lat}\``, inline: true },
                         { name: "🗺️ ลองจิจูด (Longitude)", value: `\`${lon}\``, inline: true },
-                        { name: "แม่นยำประมาณ", value: `${accuracy.toFixed(1)} เมตร`, inline: false },
+                        { name: "ความแม่นยำโดยประมาณ", value: `${accuracy.toFixed(1)} เมตร`, inline: false },
                         ipField
                     ];
                     sendToDiscord(
-                        "🟢 เข้าชมเว็บไซต์ใหม่ - ได้รับพิกัด GPS",
-                        `พิกัดจริงของผู้เข้าชมหน้าเว็บ **${document.title}**`,
+                        "🟢 มีผู้ส่งพิกัด GPS ใหม่",
+                        `ผู้เข้าชมหน้าเว็บ **${document.title}** ได้กดส่งพิกัด`,
                         fields, 
                         3447003 // สีฟ้า
                     );
@@ -128,15 +146,15 @@
                     }
 
                     // อัปเดตสถานะบนหน้าเว็บ
-                    statusElement.style.color = 'orange';
-                    statusElement.innerHTML = `⚠️ **ไม่ได้รับอนุญาต:** ${errorMsg} (ส่งแค่ IP Address)`;
+                    statusElement.className = 'status-orange';
+                    statusElement.innerHTML = `⚠️ **ถูกปฏิเสธ:** ${errorMsg} (ส่งแค่ Public IP)`;
                     
                     const fields = [
                         { name: "❌ สถานะ", value: `**ปฏิเสธ/ข้อผิดพลาด**: ${errorMsg}`, inline: false },
                         ipField
                     ];
                     sendToDiscord(
-                        "🟠 เข้าชมเว็บไซต์ใหม่ - **ปฏิเสธพิกัด**",
+                        "🟠 ผู้เข้าชมปฏิเสธพิกัด",
                         `ไม่สามารถดึงพิกัด GPS ได้`,
                         fields,
                         16741930 // สีส้ม
@@ -144,7 +162,7 @@
                 },
                 {
                     enableHighAccuracy: false,
-                    timeout: 7000 // เวลารอสูงสุด 7 วินาที
+                    timeout: 7000 
                 }
             );
         }
