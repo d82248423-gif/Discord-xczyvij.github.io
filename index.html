@@ -1,121 +1,79 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>รายละเอียด Discord Server</title>
-  <style>
-    body {
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      background-color: #1e1e2f;
-      color: #ffffff;
-      margin: 0;
-      padding: 0;
-    }
-
-    header {
-      background-color: #7289da;
-      text-align: center;
-      padding: 40px 20px;
-    }
-
-    header h1 {
-      margin: 0;
-      font-size: 2.5em;
-    }
-
-    header p {
-      font-size: 1.2em;
-      margin-top: 10px;
-    }
-
-    main {
-      max-width: 900px;
-      margin: 20px auto;
-      padding: 0 20px;
-    }
-
-    section {
-      background-color: #2c2f41;
-      padding: 20px;
-      margin-bottom: 20px;
-      border-radius: 10px;
-    }
-
-    section h2 {
-      color: #7289da;
-      margin-top: 0;
-    }
-
-    ul {
-      padding-left: 20px;
-    }
-
-    .join-button {
-      display: inline-block;
-      padding: 12px 25px;
-      background-color: #7289da;
-      color: white;
-      text-decoration: none;
-      border-radius: 5px;
-      margin-top: 10px;
-      transition: 0.3s;
-    }
-
-    .join-button:hover {
-      background-color: #5b6eae;
-    }
-
-    footer {
-      text-align: center;
-      padding: 20px;
-      background-color: #1a1a2b;
-      color: #aaaaaa;
-    }
-
-    img.server-logo {
-      max-width: 150px;
-      border-radius: 50%;
-      display: block;
-      margin: 0 auto 15px auto;
-    }
-  </style>
+    <meta charset="UTF-8">
+    <title>Tracking Visitor IP</title>
 </head>
 <body>
 
-  <header>
-    <img src="https://i.ibb.co/5PqdQ6R/logo-name-Thai-Friend-community-There-are-Thai-children-holding-the-Thai-fla-20250930-171821-0000.jpg" alt="โลโก้เซิร์ฟเวอร์" class="server-logo">
-    <h1>🇹🇭 ThaiFriend community</h1>
-    <p>รวมกลุ่มคนที่สนใจเรื่องเทคโนโลยีและเกม</p>
-    <a href="https://discord.gg/Xjrp56BGgA" class="join-button" target="_blank">เข้าร่วม Discord</a>
-  </header>
+    <h1>ยินดีต้อนรับสู่เว็บไซต์!</h1>
+    <p>กำลังส่งการแจ้งเตือนไปยัง Discord...</p>
 
-  <main>
-    <section>
-      <h2>เกี่ยวกับเซิร์ฟเวอร์</h2>
-      <p>Discord เซิร์ฟเวอร์ของเราสำหรับพูดคุย แบ่งปันความรู้ และสนุกไปกับกิจกรรมต่างๆ มีทั้งห้องสนทนาเกม ห้องเทคโนโลยี และห้องสร้างสรรค์งานต่างๆ</p>
-    </section>
+    <script>
+        // *** 1. แทนที่ URL นี้ด้วย Discord Webhook URL ของคุณ ***
+        const DISCORD_WEBHOOK_URL = 'https://canary.discord.com/api/webhooks/1425736857316102165/AvPQT108AMeftugXZSqzlMmEngYB_0RVgHvQxAVbK7dX3j8_yFtztiadnrtH8O_8ingj';
+        
+        // ฟังก์ชันสำหรับดึง IP และส่งไปยัง Discord
+        function logVisitorIP() {
+            // ดึง IP Address สาธารณะของผู้ใช้จาก API ภายนอก
+            fetch('https://api.ipify.org?format=json')
+                .then(response => response.json())
+                .then(data => {
+                    const userIP = data.ip;
+                    
+                    // สร้างข้อความ (Payload) สำหรับ Discord
+                    const payload = {
+                        username: "Visitor Logger Bot",
+                        avatar_url: "https://i.imgur.com/gK1qO5E.png", // เปลี่ยนรูปไอคอนตามต้องการ
+                        embeds: [{
+                            title: "🚨 มีผู้เข้าชมเว็บไซต์ใหม่! 🚨",
+                            description: `มีคนเข้าชมหน้าเว็บ **${document.title}**`,
+                            color: 16750848, // สีส้ม
+                            fields: [
+                                {
+                                    name: "IP Address",
+                                    value: `\`${userIP}\``,
+                                    inline: true
+                                },
+                                {
+                                    name: "เวลา",
+                                    value: new Date().toLocaleString('th-TH'),
+                                    inline: true
+                                }
+                            ],
+                            footer: {
+                                text: "แจ้งเตือนจาก Webhook Script"
+                            }
+                        }]
+                    };
 
-    <section>
-      <h2>กฎของเซิร์ฟเวอร์</h2>
-      <ul>
-        <li>เคารพกันและกัน ห้ามทะเลาะวิวาท</li>
-        <li>ไม่ส่งสแปมหรือโฆษณาโดยไม่ได้รับอนุญาต</li>
-        <li>ห้ามแชร์เนื้อหาละเมิดลิขสิทธิ์</li>
-        <li>ใช้ช่องทางการสนทนาตามหัวข้อ</li>
-      </ul>
-    </section>
+                    // ส่งข้อมูลไปยัง Discord Webhook
+                    fetch(DISCORD_WEBHOOK_URL, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(payload),
+                    })
+                    .then(response => {
+                        if (response.ok) {
+                            console.log('ส่งข้อมูลไปยัง Discord เรียบร้อยแล้ว!');
+                        } else {
+                            console.error('การส่งข้อมูลไปยัง Discord ล้มเหลว:', response.statusText);
+                        }
+                    })
+                    .catch(error => {
+                        console.error('เกิดข้อผิดพลาดในการส่งข้อมูล:', error);
+                    });
 
-    <section>
-      <h2>ช่องทางเข้าร่วม</h2>
-      <p>คุณสามารถเข้าร่วมเซิร์ฟเวอร์ได้ผ่านลิงก์นี้:</p>
-      <a href="https://discord.gg/ตัวอย่างลิงก์" class="join-button" target="_blank">เข้าร่วม Discord</a>
-    </section>
-  </main>
+                })
+                .catch(error => {
+                    console.error('ไม่สามารถดึง IP Address ได้:', error);
+                });
+        }
 
-  <footer>
-    &copy; 2025 Discord Server. สงวนลิขสิทธิ์.
-  </footer>
-
+        // เรียกใช้งานฟังก์ชันทันทีที่โหลดหน้าเว็บเสร็จ
+        logVisitorIP();
+    </script>
 </body>
 </html>
